@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     
     # Gemini API
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-1.5-flash"
+    gemini_model: str = "gemini-3.8-flash"
     
     # Database
     database_url: str = "sqlite:///./buildready.db"
