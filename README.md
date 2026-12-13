@@ -1,355 +1,375 @@
 # BuildReady
 
-An AI-powered project readiness assistant that analyzes GitHub repositories to help developers prepare their projects for publishing, deployment, and presentation.
+### Build. Validate. Ship.
 
-## What It Does
+**BuildReady is an AI-powered project readiness assistant that helps developers evaluate, improve, and prepare their projects for deployment and presentation.**
 
-BuildReady analyzes your GitHub repository and tells you what's missing before you share it. It checks:
+It analyzes GitHub repositories, reviews project documentation, identifies missing essentials, and provides actionable recommendations to help developers move from an unfinished repository to a project that is ready to showcase.
 
-- **README quality** - Are your docs complete? Missing setup instructions?
-- **Project structure** - Do you have .gitignore, LICENSE, and other essentials?
-- **AI review** - What does your project do? What could be clearer?
-- **Deployment check** - Is your deployed URL actually working?
-- **Demo script** - Need a 2-minute presentation? Generated automatically.
+<p align="center">
+  <a href="https://thebuildready.vercel.app">Live Application</a> •
+  <a href="https://github.com/aravindadityxa/buildready">GitHub Repository</a> •
+  <a href="https://buildready-nooj.onrender.com/docs">API Documentation</a>
+</p>
 
-## Why I Built This
+---
 
-Many developers (myself included) build working projects but struggle with the last 10%: proper documentation, clean structure, and presentation readiness. BuildReady automates that final polish.
+## Overview
+
+Building a project is only part of the development process. Before sharing or deploying it, developers need to ensure that the repository is organized, documentation is complete, essential configuration files are present, and the project can be clearly presented.
+
+BuildReady brings these checks together in one place.
+
+Provide a public GitHub repository URL, and BuildReady analyzes its structure and documentation, highlights potential gaps, and generates recommendations using AI.
+
+## Features
+
+### 1. GitHub Repository Analysis
+- Analyze public GitHub repositories using their URLs.
+- Retrieve repository metadata and file structure.
+- Inspect README documentation and relevant project files.
+- Identify missing project essentials.
+
+### 2. README Analysis
+- Evaluate README documentation.
+- Identify missing sections and incomplete documentation.
+- Highlight areas that need improvement.
+- Provide actionable documentation recommendations.
+
+### 3. AI-Powered Project Review
+- Generate contextual project feedback using Google Gemini.
+- Review project organization and documentation.
+- Identify improvement opportunities.
+- Provide recommendations based on the available repository information.
+
+### 4. Deployment URL Checker
+- Validate deployment URLs.
+- Perform URL and network safety checks.
+- Identify potentially unsafe destinations.
+
+### 5. AI Demo Script Generator
+- Generate a structured, approximately two-minute project presentation.
+- Organize the script into six sections:
+  - Introduction
+  - Problem Statement
+  - Solution Overview
+  - Live Demonstration
+  - Technology Implementation
+  - Conclusion
+- Copy the complete generated script for presentations and project demonstrations.
+
+### 6. Project Management
+- Save analyzed project reports.
+- View previously generated reports.
+- Revisit project analysis results.
+- Delete saved projects.
+
+---
+
+## How It Works
+
+```text
+Developer
+    |
+    v
+Enter GitHub Repository URL
+    |
+    v
+GitHub Repository Analysis
+    |
+    v
+README & Project Structure Checks
+    |
+    v
+AI-Powered Project Review
+    |
+    v
+Readiness Report
+    |
+    +----------------------+
+    |                      |
+    v                      v
+Deployment URL Check    Demo Script
+    |                      |
+    v                      v
+Review Recommendations  Copy & Present
+```
 
 ## Technology Stack
 
-**Backend**
-- FastAPI (Python web framework)
-- SQLAlchemy + SQLite (database)
-- Google Gemini AI (project analysis)
-- HTTPX (async HTTP client)
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js, React, TypeScript |
+| Styling | Tailwind CSS, shadcn/ui |
+| Backend | Python, FastAPI |
+| Data Validation | Pydantic |
+| Database | SQLite, SQLAlchemy |
+| AI Integration | Google Gemini API |
+| Repository Integration | GitHub REST API |
+| Deployment | Vercel, Render |
+
+## Architecture
+
+BuildReady follows a frontend-backend architecture.
 
 **Frontend**
-- Next.js 14 (React framework)
-- TypeScript
-- Tailwind CSS + shadcn/ui
-- Lucide Icons
+- Built using Next.js and TypeScript.
+- Provides the user interface for repository analysis and project management.
+- Communicates with the backend through REST API requests.
 
-## Project Structure
+**Backend**
+- Built using FastAPI.
+- Handles repository analysis, documentation checks, report management, and deployment URL validation.
+- Integrates with GitHub and Google Gemini.
 
-```
-buildready/
-├── backend/              # FastAPI backend
-│   ├── app/
-│   │   ├── models/      # Database models
-│   │   ├── schemas/     # Pydantic validation
-│   │   ├── routes/      # API endpoints  
-│   │   ├── services/    # Business logic
-│   │   └── utils/       # Validators, security
-│   └── tests/           # pytest test suite
-└── frontend/            # Next.js frontend
-    ├── app/            # Pages (App Router)
-    ├── components/     # React components
-    ├── lib/            # API client, utilities
-    └── types/          # TypeScript types
-```
+**Database**
+- Uses SQLite with SQLAlchemy for storing project and report information.
 
-## Installation
+**AI Integration**
+- Uses Google Gemini to generate contextual project reviews and presentation scripts.
+
+---
+
+## Getting Started
+
+Follow these steps to run BuildReady locally.
 
 ### Prerequisites
 
-- Python 3.11+ (backend)
-- Node.js 18+ (frontend)
-- Google Gemini API key (optional - app works without it, just no AI features)
+Make sure you have the following installed:
 
-### Quick Start
+- Python 3.11+
+- Node.js 20.9+
+- npm
+- Git
+- Google Gemini API key
 
-**1. Clone and setup backend:**
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/buildready.git
-cd buildready/backend
+git clone https://github.com/aravindadityxa/buildready.git
 
-# Create virtual environment
+cd buildready
+```
+
+### 2. Configure the Backend
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Create and activate a virtual environment.
+
+**Windows:**
+
+```bash
 python -m venv venv
-
-# Activate it
-venv\Scripts\activate          # Windows
-source venv/bin/activate       # macOS/Linux
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Configure environment
-cp .env.example .env
-# Edit .env and add GEMINI_API_KEY (optional)
-
-# Start backend
-python run.py
+venv\Scripts\activate
 ```
 
-Backend runs at `http://localhost:8000`
-
-**2. Setup frontend (new terminal):**
+**Linux / macOS:**
 
 ```bash
-cd buildready/frontend
-
-# Install dependencies
-npm install
-
-# Configure environment
-cp .env.example .env.local
-
-# Start frontend
-npm run dev
+python -m venv venv
+source venv/bin/activate
 ```
 
-Frontend runs at `http://localhost:3000`
+Install the dependencies:
 
-**3. Test it:**
+```bash
+pip install -r requirements.txt
+```
 
-Open `http://localhost:3000`, enter a public GitHub URL (try `https://github.com/facebook/react`), and click Analyze.
-
-## Environment Variables
-
-### Backend (.env)
+Create a `.env` file in the backend directory and configure the required environment variables:
 
 ```env
-GEMINI_API_KEY=your_key_here          # Get from https://makersuite.google.com/app/apikey
-GEMINI_MODEL=gemini-1.5-flash
-DATABASE_URL=sqlite:///./buildready.db
-GITHUB_API_BASE_URL=https://api.github.com
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.8-flash
+GITHUB_TOKEN=your_github_token
 FRONTEND_URL=http://localhost:3000
 ```
 
-### Frontend (.env.local)
+The GitHub token is optional. It provides authenticated API access and helps reduce unauthenticated GitHub API rate-limit issues.
 
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8000
+Never commit your `.env` file or expose API keys in the frontend.
+
+Start the backend server:
+
+```bash
+python -m uvicorn app.main:app --reload
 ```
 
-## Features Without Gemini API Key
+Backend runs at:
 
-You can use most features without a Gemini API key:
+`http://127.0.0.1:8000`
 
-- ✅ README analysis  
-- ✅ Repository structure checking  
-- ✅ Deployment URL verification  
-- ✅ Save and view projects  
-- ✅ Export reports  
-- ❌ AI project review (requires API key)  
-- ❌ Demo script generation (requires API key)
+API documentation:
+
+`http://127.0.0.1:8000/docs`
+
+### 3. Configure the Frontend
+
+Open another terminal and navigate to the frontend directory:
+
+```bash
+cd frontend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create a `.env.local` file:
+
+```env
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Open:
+
+`http://localhost:3000`
+
+---
+
+## Environment Variables
+
+### Backend
+
+| Variable | Description |
+|---|---|
+| `GEMINI_API_KEY` | Google Gemini API key |
+| `GEMINI_MODEL` | Gemini model used for AI generation |
+| `GITHUB_TOKEN` | Optional GitHub personal access token |
+| `FRONTEND_URL` | Frontend origin allowed by CORS |
+
+### Frontend
+
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | Backend API base URL |
+
+Use your actual deployment configuration when deploying. Keep all private credentials on the backend.
+
+---
 
 ## Testing
 
 ### Backend Tests
 
+From the backend directory:
+
 ```bash
-cd backend
-
-# Run all tests
-pytest
-
-# Verbose output
 pytest -v
-
-# With coverage
-pytest --cov=app --cov-report=html
-
-# Specific test file
-pytest tests/test_validators.py
 ```
 
-The test suite includes:
-- `test_validators.py` - URL validation (12+ tests)
-- `test_readme_analyzer.py` - README analysis (8+ tests)
-- `test_report_service.py` - Report generation (10+ tests)
-- `test_deployment_checker.py` - Security checks (6+ tests)
-- `test_github_service.py` - GitHub integration (3+ tests)
-- `test_api_endpoints.py` - API integration (8+ tests)
+### Frontend Checks
 
-### Frontend Build
+From the frontend directory:
 
 ```bash
-cd frontend
-
-# Type check
-npm run build
-
-# Lint check
 npm run lint
+npx tsc --noEmit
+npm run build
+npm audit
 ```
 
-## API Documentation
+These checks help verify code quality, TypeScript correctness, production compilation, and dependency security.
 
-When the backend is running, visit:
-- Interactive docs: `http://localhost:8000/docs`
-- Alternative docs: `http://localhost:8000/redoc`
-
-### Key Endpoints
-
-- `GET /api/health` - Health check
-- `POST /api/analyze` - Analyze repository
-- `GET /api/projects` - List all projects
-- `GET /api/projects/{id}` - Get project details
-- `DELETE /api/projects/{id}` - Delete project
-- `POST /api/check-deployment` - Check deployment URL
-- `POST /api/generate-demo` - Generate demo script
-
-See the interactive docs for complete API schemas.
-
-## Security Features
-
-- **SSRF Protection** - Blocks requests to private IPs, localhost, and internal networks
-- **Input Validation** - All inputs validated with Pydantic
-- **Request Timeouts** - 30-second limits on external requests
-- **API Keys on Backend** - Never exposed to frontend
-- **CORS Configuration** - Restricted to configured frontend URL
+---
 
 ## Deployment
 
-### Backend (Render)
+BuildReady uses the following deployment setup:
 
-1. Go to [Render Dashboard](https://dashboard.render.com/)
-2. Click "New +" → "Web Service"
-3. Connect your GitHub repository
-4. Configure:
-   - **Root Directory**: `backend`
-   - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-5. Add environment variables:
-   ```
-   GEMINI_API_KEY=your_actual_key
-   GEMINI_MODEL=gemini-1.5-flash
-   DATABASE_URL=sqlite:///./buildready.db
-   GITHUB_API_BASE_URL=https://api.github.com
-   FRONTEND_URL=https://your-frontend-url.vercel.app
-   ```
-6. Deploy and note your backend URL
+| Component | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Source Code | GitHub |
 
-### Frontend (Vercel)
+### Frontend Deployment
+1. Import the GitHub repository into Vercel.
+2. Set the project root directory to `frontend`.
+3. Configure `NEXT_PUBLIC_API_URL` with the deployed backend URL.
+4. Deploy the application.
 
-1. Go to [Vercel Dashboard](https://vercel.com/dashboard)
-2. Click "Add New..." → "Project"
-3. Import your GitHub repository
-4. Configure:
-   - **Framework**: Next.js
-   - **Root Directory**: `frontend`
-5. Add environment variable:
-   ```
-   NEXT_PUBLIC_API_URL=https://your-backend-url.onrender.com
-   ```
-6. Deploy and note your frontend URL
+### Backend Deployment
+1. Create a Web Service on Render.
+2. Connect the GitHub repository.
+3. Set the root directory to `backend`.
+4. Configure the build command:
 
-**Post-Deployment**: Update backend `FRONTEND_URL` environment variable with your Vercel URL and redeploy for CORS to work.
-
-**Production Tips**:
-- Migrate from SQLite to PostgreSQL for production scale
-- Enable monitoring and error tracking
-- Keep dependencies updated
-- Rotate API keys periodically
-
-## Known Limitations
-
-- **Public repositories only** - GitHub authentication not implemented
-- **GitHub rate limits** - Unauthenticated API has rate limits (60 requests/hour per IP)
-- **SQLite database** - Fine for MVP, but consider PostgreSQL for production scale
-- **File size limits** - Files over 1MB are skipped during analysis
-- **AI quota** - Gemini API requires valid key with available quota
-
-## Contributing
-
-Contributions welcome! Here's how to get started:
-
-### Quick Start
-
-1. Fork the repository
-2. Clone your fork: `git clone https://github.com/YOUR_USERNAME/buildready.git`
-3. Create a feature branch: `git checkout -b feature/your-feature-name`
-4. Make your changes following our coding standards
-5. Write tests for new features
-6. Ensure all tests pass: `pytest` (backend) and `npm run build` (frontend)
-7. Commit with clear messages: `feat(scope): description`
-8. Submit a pull request
-
-### Coding Standards
-
-**Backend (Python)**:
-- Follow PEP 8 style guide
-- Use type hints and docstrings
-- Add tests for new functionality
-- Keep functions focused and small
-
-**Frontend (TypeScript)**:
-- Use TypeScript for type safety
-- Follow React best practices
-- Use functional components with hooks
-- Add proper prop types
-
-### Commit Message Format
-
-```
-type(scope): subject
-
-Examples:
-feat(analysis): add Python project support
-fix(ui): resolve mobile navigation issue
-docs(readme): update installation steps
-```
-
-Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
-
-### Code of Conduct
-
-- Be respectful and inclusive
-- Welcome newcomers and help them learn
-- Focus on constructive feedback
-- Respect differing viewpoints
-
-## Troubleshooting
-
-### Port Already in Use
-
-**Backend (8000):**
-```bash
-# Windows
-netstat -ano | findstr :8000
-taskkill /PID <PID> /F
-
-# macOS/Linux
-lsof -ti:8000 | xargs kill -9
-```
-
-**Frontend (3000):**
-```bash
-npm run dev -- -p 3001
-```
-
-### Module Not Found
-
-**Backend:**
 ```bash
 pip install -r requirements.txt
 ```
 
-**Frontend:**
-```bash
-rm -rf node_modules package-lock.json
-npm install
-```
-
-### Database Issues
+5. Configure the start command:
 
 ```bash
-cd backend
-rm buildready.db
-python run.py  # Recreates database
+uvicorn app.main:app --host 0.0.0.0 --port $PORT
 ```
 
-## License
+6. Add the required backend environment variables.
+7. Set `FRONTEND_URL` to the deployed frontend origin.
 
-MIT License - see [LICENSE](LICENSE) for details.
-
-## Questions?
-
-Open an issue on GitHub.
+**Deployment note:** The current SQLite setup uses local storage. On hosting platforms with ephemeral filesystems, stored reports may not persist across restarts or redeployments. A persistent database is recommended for long-term production use.
 
 ---
 
-**BuildReady** - Find out what your project is missing before you share it.
+## Security Considerations
+
+- API credentials are stored on the backend.
+- GitHub integration supports authenticated API requests.
+- Deployment URL validation includes network safety checks.
+- Public repositories are supported by the current MVP.
+- Avoid submitting private or confidential source code to external AI services.
+
+---
+
+## Future Improvements
+
+- Persistent database integration.
+- Expanded repository analysis and language-specific checks.
+- CI/CD and automated test-result integration.
+- More deployment platform integrations.
+- Customizable project readiness reports.
+- Additional AI-powered development recommendations.
+
+---
+
+## Contributing
+
+Contributions, suggestions, and feedback are welcome.
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Commit your changes.
+4. Push your branch.
+5. Open a Pull Request.
+
+---
+
+## Author
+
+**Aravind Adityaa M**
+
+Computer Science Engineering Student  
+GitHub: [@aravindadityxa](https://github.com/aravindadityxa)
+
+---
+
+<p align="center">
+  <strong>BuildReady — Build. Validate. Ship.</strong>
+  <br/>
+  Helping developers turn projects into presentable, deployment-ready work.
+</p>
