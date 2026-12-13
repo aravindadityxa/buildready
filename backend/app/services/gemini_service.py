@@ -17,18 +17,37 @@ class GeminiService:
         self.model_name = settings.gemini_model
         self.client = None
         
-        if self.api_key:
-            try:
-                genai.configure(api_key=self.api_key)
-                self.client = genai.GenerativeModel(self.model_name)
-                logger.info("Gemini client initialized successfully")
-            except Exception as e:
-                logger.error(f"Failed to initialize Gemini client: {str(e)}")
-                self.client = None
+        logger.debug(f"Initializing Gemini service with model: {self.model_name}")
+        
+        if not self.api_key:
+            logger.warning("GEMINI_API_KEY is not configured (empty or missing)")
+            return
+        
+        if self.api_key == "PASTE_YOUR_GEMINI_API_KEY_HERE":
+            logger.warning("GEMINI_API_KEY contains placeholder value - not a valid key")
+            return
+        
+        try:
+            logger.debug("Configuring Gemini API...")
+            genai.configure(api_key=self.api_key)
+            
+            logger.debug(f"Creating GenerativeModel instance for model: {self.model_name}")
+            self.client = genai.GenerativeModel(self.model_name)
+            
+            logger.info(f"Gemini client initialized successfully with model: {self.model_name}")
+        except ValueError as e:
+            logger.error(f"Invalid API key format or configuration: {str(e)}")
+            self.client = None
+        except Exception as e:
+            logger.error(f"Failed to initialize Gemini client: {type(e).__name__}: {str(e)}", exc_info=True)
+            self.client = None
     
     def is_available(self) -> bool:
         """Check if Gemini service is available."""
-        return self.client is not None and self.api_key != ""
+        available = self.client is not None and self.api_key != ""
+        if not available:
+            logger.debug("Gemini service is not available")
+        return available
     
     async def generate_project_review(
         self,
@@ -88,6 +107,7 @@ If information is unclear or missing, mention it in missing_information.
 Be constructive and specific in your suggestions."""
 
             # Generate response
+            logger.debug(f"Sending project review request to Gemini API (model: {self.model_name})")
             response = self.client.generate_content(
                 prompt,
                 generation_config=genai.types.GenerationConfig(
@@ -95,6 +115,8 @@ Be constructive and specific in your suggestions."""
                     max_output_tokens=2000,
                 )
             )
+            
+            logger.debug(f"Received response from Gemini API, parsing JSON...")
             
             # Parse response
             response_text = response.text.strip()
@@ -120,13 +142,14 @@ Be constructive and specific in your suggestions."""
                     next_steps=data.get("next_steps", [])
                 )
                 
+                logger.info(f"Project review generated successfully for {repo_owner}/{repo_name}")
                 return ai_review
             else:
-                logger.warning("Could not extract JSON from Gemini response")
+                logger.warning(f"Could not extract JSON from Gemini response: {response_text[:200]}")
                 return None
                 
         except Exception as e:
-            logger.error(f"Error generating project review: {str(e)}", exc_info=True)
+            logger.error(f"Error generating project review: {type(e).__name__}: {str(e)}", exc_info=True)
             return None
     
     async def generate_demo_script(
@@ -198,6 +221,7 @@ Provide the script in JSON format:
 Make it engaging, specific to this project, and suitable for a technical audience.
 Base the script ONLY on verified project information."""
 
+            logger.debug(f"Sending demo script request to Gemini API (model: {self.model_name})")
             response = self.client.generate_content(
                 prompt,
                 generation_config=genai.types.GenerationConfig(
@@ -206,6 +230,7 @@ Base the script ONLY on verified project information."""
                 )
             )
             
+            logger.debug(f"Received response from Gemini API, parsing JSON...")
             response_text = response.text.strip()
             
             # Extract JSON from response
@@ -249,13 +274,14 @@ Conclusion (10s):
                     full_script=full_script
                 )
                 
+                logger.info(f"Demo script generated successfully for {repo_owner}/{repo_name}")
                 return demo_script
             else:
-                logger.warning("Could not extract JSON from Gemini demo script response")
+                logger.warning(f"Could not extract JSON from Gemini demo script response: {response_text[:200]}")
                 return None
                 
         except Exception as e:
-            logger.error(f"Error generating demo script: {str(e)}", exc_info=True)
+            logger.error(f"Error generating demo script: {type(e).__name__}: {str(e)}", exc_info=True)
             return None
     
     def _prepare_project_context(
