@@ -240,7 +240,7 @@ export default function HomePage() {
       <footer className="bg-gray-900 text-gray-400 py-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <p className="text-sm">
-            &copy; 2024 BuildReady. Build. Validate. Ship.
+            &copy; 2026 BuildReady. Build. Validate. Ship.
           </p>
         </div>
       </footer>
