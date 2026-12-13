@@ -24,7 +24,7 @@ import {
   Printer
 } from 'lucide-react';
 import { downloadTextReport, copyReportToClipboard } from '@/lib/report-generator';
-import type { Project, DemoScriptResponse } from '@/lib/api';
+import type { Project, DemoScript } from '@/lib/api';
 
 export default function ProjectDetailPage() {
   const params = useParams();
@@ -33,7 +33,7 @@ export default function ProjectDetailPage() {
   
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
-  const [demoScript, setDemoScript] = useState<DemoScriptResponse | null>(null);
+  const [demoScript, setDemoScript] = useState<DemoScript | null>(null);
   const [generatingDemo, setGeneratingDemo] = useState(false);
   const [copied, setCopied] = useState(false);
   const [reportCopied, setReportCopied] = useState(false);
@@ -556,7 +556,7 @@ export default function ProjectDetailPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => copyToClipboard(demoScript.demo_script.full_script)}
+                    onClick={() => copyToClipboard(demoScript.full_script)}
                   >
                     <Copy className="mr-2 h-4 w-4" />
                     {copied ? 'Copied!' : 'Copy Script'}
@@ -566,32 +566,32 @@ export default function ProjectDetailPage() {
                 <div className="space-y-3 text-sm">
                   <div>
                     <h4 className="font-semibold mb-1">Introduction (15s)</h4>
-                    <p className="text-gray-700">{demoScript.demo_script.introduction}</p>
+                    <p className="text-gray-700">{demoScript.introduction}</p>
                   </div>
 
                   <div>
                     <h4 className="font-semibold mb-1">Problem Statement (20s)</h4>
-                    <p className="text-gray-700">{demoScript.demo_script.problem_statement}</p>
+                    <p className="text-gray-700">{demoScript.problem_statement}</p>
                   </div>
 
                   <div>
                     <h4 className="font-semibold mb-1">Solution Overview (25s)</h4>
-                    <p className="text-gray-700">{demoScript.demo_script.solution_overview}</p>
+                    <p className="text-gray-700">{demoScript.solution_overview}</p>
                   </div>
 
                   <div>
                     <h4 className="font-semibold mb-1">Live Demonstration (40s)</h4>
-                    <p className="text-gray-700">{demoScript.demo_script.live_demonstration}</p>
+                    <p className="text-gray-700">{demoScript.live_demonstration}</p>
                   </div>
 
                   <div>
                     <h4 className="font-semibold mb-1">Technology & Implementation (10s)</h4>
-                    <p className="text-gray-700">{demoScript.demo_script.technology_implementation}</p>
+                    <p className="text-gray-700">{demoScript.technology_implementation}</p>
                   </div>
 
                   <div>
                     <h4 className="font-semibold mb-1">Conclusion (10s)</h4>
-                    <p className="text-gray-700">{demoScript.demo_script.conclusion}</p>
+                    <p className="text-gray-700">{demoScript.conclusion}</p>
                   </div>
                 </div>
               </div>

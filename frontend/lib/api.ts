@@ -145,7 +145,7 @@ export const api = {
     }
   },
 
-  async generateDemoScript(projectId: number): Promise<DemoScriptResponse> {
+  async generateDemoScript(projectId: number): Promise<DemoScript> {
     const response = await fetch(`${API_URL}/api/generate-demo`, {
       method: 'POST',
       headers: {
