@@ -16,6 +16,18 @@ class GitHubService:
         self.timeout = settings.request_timeout
         self.max_files = settings.max_files_to_fetch
         self.max_file_size = settings.max_file_size
+        self.github_token = settings.github_token
+        self.headers = self._build_headers()
+    
+    def _build_headers(self) -> Dict[str, str]:
+        """Build headers for GitHub API requests."""
+        headers = {
+            "Accept": "application/vnd.github.v3+json",
+            "User-Agent": "BuildReady-Bot/1.0"
+        }
+        if self.github_token:
+            headers["Authorization"] = f"token {self.github_token}"
+        return headers
     
     async def get_repository_info(self, owner: str, repo: str) -> Optional[Dict[str, Any]]:
         """
@@ -31,7 +43,7 @@ class GitHubService:
         try:
             url = f"{self.base_url}/repos/{owner}/{repo}"
             async with httpx.AsyncClient(timeout=self.timeout) as client:
-                response = await client.get(url)
+                response = await client.get(url, headers=self.headers)
                 
                 if response.status_code == 404:
                     logger.warning(f"Repository not found: {owner}/{repo}")
@@ -71,7 +83,7 @@ class GitHubService:
         try:
             url = f"{self.base_url}/repos/{owner}/{repo}/contents/{path}"
             async with httpx.AsyncClient(timeout=self.timeout) as client:
-                response = await client.get(url)
+                response = await client.get(url, headers=self.headers)
                 
                 if response.status_code == 404:
                     logger.info(f"Path not found: {owner}/{repo}/{path}")
@@ -107,7 +119,7 @@ class GitHubService:
         try:
             url = f"{self.base_url}/repos/{owner}/{repo}/contents/{path}"
             async with httpx.AsyncClient(timeout=self.timeout) as client:
-                response = await client.get(url)
+                response = await client.get(url, headers=self.headers)
                 
                 if response.status_code == 404:
                     return None
@@ -170,7 +182,7 @@ class GitHubService:
         try:
             url = f"{self.base_url}/repos/{owner}/{repo}/contents/{path}"
             async with httpx.AsyncClient(timeout=self.timeout) as client:
-                response = await client.get(url)
+                response = await client.get(url, headers=self.headers)
                 return response.status_code == 200
         except Exception:
             return False

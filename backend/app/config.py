@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     
     # GitHub API
     github_api_base_url: str = "https://api.github.com"
+    github_token: str = ""  # Optional: for authenticated GitHub API access
     
     # CORS
     frontend_url: str = "http://localhost:3000"

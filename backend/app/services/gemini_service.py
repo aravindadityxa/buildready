@@ -1,5 +1,7 @@
 """Google Gemini AI integration service."""
 import logging
+import json
+import re
 from typing import Optional, Dict, Any
 import google.generativeai as genai
 from app.config import get_settings
@@ -7,6 +9,70 @@ from app.schemas.analysis import AIReview, DemoScript
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
+
+
+def extract_json_from_text(text: str, max_preview: int = 100) -> Optional[Dict[str, Any]]:
+    """
+    Robustly extract JSON from text that may contain:
+    - Plain JSON
+    - JSON wrapped in ```json ... ``` fences
+    - JSON with surrounding explanatory text
+    
+    Args:
+        text: Text potentially containing JSON
+        max_preview: Max length of response preview in logs (for safety)
+        
+    Returns:
+        Parsed JSON dict or None if extraction/parsing fails
+    """
+    if not text or not text.strip():
+        logger.warning("Empty text provided to JSON extraction")
+        return None
+    
+    text = text.strip()
+    
+    # Try multiple extraction strategies
+    
+    # Strategy 1: Direct JSON parsing (plain JSON response)
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    
+    # Strategy 2: Extract from ```json ... ``` fences
+    json_fence_match = re.search(r'```json\s*([\s\S]*?)\s*```', text)
+    if json_fence_match:
+        try:
+            json_text = json_fence_match.group(1).strip()
+            return json.loads(json_text)
+        except json.JSONDecodeError as e:
+            logger.debug(f"JSON parsing failed in json fence: {str(e)}")
+    
+    # Strategy 3: Extract from generic ``` ... ``` fences
+    generic_fence_match = re.search(r'```\s*([\s\S]*?)\s*```', text)
+    if generic_fence_match:
+        try:
+            json_text = generic_fence_match.group(1).strip()
+            return json.loads(json_text)
+        except json.JSONDecodeError as e:
+            logger.debug(f"JSON parsing failed in generic fence: {str(e)}")
+    
+    # Strategy 4: Extract largest JSON object from text
+    # Find all potential JSON objects (things bounded by { and })
+    json_matches = list(re.finditer(r'\{[\s\S]*\}', text))
+    
+    # Try from the largest to smallest (longest match first)
+    for match in sorted(json_matches, key=lambda m: len(m.group(0)), reverse=True):
+        json_str = match.group(0)
+        try:
+            return json.loads(json_str)
+        except json.JSONDecodeError:
+            continue
+    
+    # If we got here, we couldn't extract valid JSON
+    safe_preview = text[:max_preview] + "..." if len(text) > max_preview else text
+    logger.warning(f"Could not extract valid JSON from response. Preview: {safe_preview}")
+    return None
 
 
 class GeminiService:
@@ -84,14 +150,14 @@ class GeminiService:
                 repo_name
             )
             
-            # Create prompt
+            # Create prompt - request ONLY JSON output
             prompt = f"""You are a senior software engineer reviewing a GitHub project for readiness.
 
 Analyze this project and provide a structured review:
 
 {project_context}
 
-Provide your analysis in the following JSON format:
+Respond with ONLY valid JSON in this exact format, no additional text before or after:
 {{
   "project_understanding": "Brief explanation of what this project does (2-3 sentences)",
   "problem_statement": "What problem this project attempts to solve (1-2 sentences)",
@@ -104,7 +170,9 @@ Provide your analysis in the following JSON format:
 
 Base your analysis ONLY on the provided information. Do not invent features or capabilities.
 If information is unclear or missing, mention it in missing_information.
-Be constructive and specific in your suggestions."""
+Be constructive and specific in your suggestions.
+
+IMPORTANT: Respond with valid JSON only. Do not include any explanatory text, markdown formatting, or code fences."""
 
             # Generate response
             logger.debug(f"Sending project review request to Gemini API (model: {self.model_name})")
@@ -121,31 +189,28 @@ Be constructive and specific in your suggestions."""
             # Parse response
             response_text = response.text.strip()
             
-            # Extract JSON from response
-            import json
-            import re
-            
-            # Try to find JSON in the response
-            json_match = re.search(r'\{[\s\S]*\}', response_text)
-            if json_match:
-                json_str = json_match.group(0)
-                data = json.loads(json_str)
-                
-                # Create AIReview object
-                ai_review = AIReview(
-                    project_understanding=data.get("project_understanding", "Analysis not available"),
-                    problem_statement=data.get("problem_statement", "Not specified in documentation"),
-                    main_functionality=data.get("main_functionality", "Not clearly documented"),
-                    technical_strengths=data.get("technical_strengths", []),
-                    missing_information=data.get("missing_information", []),
-                    improvement_suggestions=data.get("improvement_suggestions", []),
-                    next_steps=data.get("next_steps", [])
-                )
-                
-                logger.info(f"Project review generated successfully for {repo_owner}/{repo_name}")
-                return ai_review
+            # Extract JSON from response using robust parser
+            data = extract_json_from_text(response_text)
+            if data:
+                try:
+                    # Create AIReview object
+                    ai_review = AIReview(
+                        project_understanding=data.get("project_understanding", "Analysis not available"),
+                        problem_statement=data.get("problem_statement", "Not specified in documentation"),
+                        main_functionality=data.get("main_functionality", "Not clearly documented"),
+                        technical_strengths=data.get("technical_strengths", []),
+                        missing_information=data.get("missing_information", []),
+                        improvement_suggestions=data.get("improvement_suggestions", []),
+                        next_steps=data.get("next_steps", [])
+                    )
+                    
+                    logger.info(f"Project review generated successfully for {repo_owner}/{repo_name}")
+                    return ai_review
+                except Exception as e:
+                    logger.error(f"Failed to create AIReview from parsed data: {str(e)}")
+                    return None
             else:
-                logger.warning(f"Could not extract JSON from Gemini response: {response_text[:200]}")
+                logger.warning(f"JSON extraction failed for project review")
                 return None
                 
         except Exception as e:
@@ -207,7 +272,7 @@ The script should follow this exact structure with strict timing:
 5. Technology and Implementation (10 seconds)
 6. Conclusion (10 seconds)
 
-Provide the script in JSON format:
+Respond with ONLY valid JSON in this exact format, no additional text before or after:
 {{
   "introduction": "15-second introduction text",
   "problem_statement": "20-second problem statement text",
@@ -219,7 +284,9 @@ Provide the script in JSON format:
 }}
 
 Make it engaging, specific to this project, and suitable for a technical audience.
-Base the script ONLY on verified project information."""
+Base the script ONLY on verified project information.
+
+IMPORTANT: Respond with valid JSON only. Do not include any explanatory text, markdown formatting, or code fences."""
 
             logger.debug(f"Sending demo script request to Gemini API (model: {self.model_name})")
             response = self.client.generate_content(
@@ -233,18 +300,21 @@ Base the script ONLY on verified project information."""
             logger.debug(f"Received response from Gemini API, parsing JSON...")
             response_text = response.text.strip()
             
-            # Extract JSON from response
-            import json
-            import re
-            
-            json_match = re.search(r'\{[\s\S]*\}', response_text)
-            if json_match:
-                json_str = json_match.group(0)
-                data = json.loads(json_str)
-                
-                # Build full script if not provided
-                if not data.get("full_script"):
-                    full_script = f"""Introduction (15s):
+            # Extract JSON from response using robust parser
+            data = extract_json_from_text(response_text)
+            if data:
+                try:
+                    # Validate required fields
+                    required_fields = ["introduction", "problem_statement", "solution_overview", 
+                                     "live_demonstration", "technology_implementation", "conclusion"]
+                    
+                    missing_fields = [f for f in required_fields if not data.get(f)]
+                    if missing_fields:
+                        logger.warning(f"Demo script response missing fields: {missing_fields}")
+                    
+                    # Build full script if not provided
+                    if not data.get("full_script"):
+                        full_script = f"""Introduction (15s):
 {data.get('introduction', '')}
 
 Problem Statement (20s):
@@ -261,23 +331,26 @@ Technology & Implementation (10s):
 
 Conclusion (10s):
 {data.get('conclusion', '')}"""
-                else:
-                    full_script = data.get("full_script")
-                
-                demo_script = DemoScript(
-                    introduction=data.get("introduction", ""),
-                    problem_statement=data.get("problem_statement", ""),
-                    solution_overview=data.get("solution_overview", ""),
-                    live_demonstration=data.get("live_demonstration", ""),
-                    technology_implementation=data.get("technology_implementation", ""),
-                    conclusion=data.get("conclusion", ""),
-                    full_script=full_script
-                )
-                
-                logger.info(f"Demo script generated successfully for {repo_owner}/{repo_name}")
-                return demo_script
+                    else:
+                        full_script = data.get("full_script")
+                    
+                    demo_script = DemoScript(
+                        introduction=data.get("introduction", ""),
+                        problem_statement=data.get("problem_statement", ""),
+                        solution_overview=data.get("solution_overview", ""),
+                        live_demonstration=data.get("live_demonstration", ""),
+                        technology_implementation=data.get("technology_implementation", ""),
+                        conclusion=data.get("conclusion", ""),
+                        full_script=full_script
+                    )
+                    
+                    logger.info(f"Demo script generated successfully for {repo_owner}/{repo_name}")
+                    return demo_script
+                except Exception as e:
+                    logger.error(f"Failed to create DemoScript from parsed data: {str(e)}")
+                    return None
             else:
-                logger.warning(f"Could not extract JSON from Gemini demo script response: {response_text[:200]}")
+                logger.warning(f"JSON extraction failed for demo script")
                 return None
                 
         except Exception as e:
